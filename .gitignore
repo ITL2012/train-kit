@@ -1,0 +1,27 @@
+# Public repo — never commit secrets, data, or build artifacts
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Rust build artifacts (tools/corpus-merge)
+target/
+
+# Smoke/test outputs (regenerable)
+smoke_work/
+
+# Logs
+*.log
+
+# Corpus build artifacts / data (regenerable, not source)
+mega/
+
+# Credentials / secrets — NEVER commit
+.env
+*.pem
+*.key
+secrets.json
+*token*.json
+
+# macOS
+.DS_Store

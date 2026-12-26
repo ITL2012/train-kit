@@ -1,0 +1,30 @@
+{
+  "_comment": "RESEARCH TARGET SPEC — 64B-class engram + 128K context + thinking mode. NOT YET RUNNABLE; two builds are pending and train.py/model.py fail loudly until they land. (1) ENGRAM OFFLOAD: ngram_table_backend='ssd' raises NotImplementedError in train.py until the host-RAM/SSD table + sparse-row-update runtime is built. A 2^29 x 128 = 68.7B-param table is ~256GB fp32 master (+optimizer state) — cannot fit dense on the 128GiB v5e-8 slice, nor in ~380GB host RAM once optimizer moments are counted. (2) 128K CONTEXT: Attention currently materializes the full (B,H,S,S) logits (O(S^2)); at S=131072 that is ~800GB/layer — infeasible, and the kit's SWA is mask-based (still O(S^2) dense logits), so seq_len=131072 needs a true banded/chunked windowed-attention kernel first. Backbone kept small (130M cell) per the 'very large engram makes a very small model smart' hypothesis -> engram:backbone ~500:1. rope_theta scaled 10k->1e6 for long-range RoPE; all-layer SWA (window 4096) for local context, engram for global retrieval. data.mix uses kit-registered sources for now; reasoning/thinking traces from the mega-corpus get blended in when the thinking-mode recipe lands.",
+  "model": {
+    "vocab_size": 32000, "hidden_size": 768, "intermediate_size": 2048,
+    "num_hidden_layers": 18, "num_attention_heads": 12, "num_key_value_heads": 4,
+    "head_dim": 64, "max_position_embeddings": 131072, "tie_word_embeddings": true,
+    "use_qk_norm": true, "z_loss_weight": 0.0001, "dtype": "float32",
+    "rope_theta": 1000000.0,
+    "swa_window": 4096, "swa_period": 1,
+    "ngram_order": 3, "ngram_table_rows": 536870912, "ngram_dim": 128,
+    "ngram_layers": [2, 6], "ngram_shared_table": true, "ngram_gate_init": -3.0,
+    "ngram_lr_mult": 0.1, "ngram_table_backend": "ssd", "ngram_offload_budget_gb": 300.0,
+    "grad_checkpoint": true
+  },
+  "train": {
+    "max_steps": 6500, "seq_len": 131072, "global_batch_size": 8, "grad_accum": 32,
+    "max_hours": 8.0, "optimizer": "normuon", "lr": 0.02, "lr_adam_mult": 0.3,
+    "beta1": 0.9, "beta2": 0.95, "muon_momentum": 0.95, "muon_nesterov": true,
+    "muon_ns_steps": 5, "weight_decay": 0.1, "schedule": "wsd",
+    "warmup_frac": 0.02, "decay_frac": 0.5, "min_lr_frac": 0.1,
+    "log_steps": 10, "ckpt_steps": 500, "eval_steps": 500, "keep_ckpt": 1,
+    "peak_flops": 1576000000000000.0, "matmul_precision": "bfloat16", "seed": 0
+  },
+  "data": {
+    "mix": {"fineweb-edu": 0.55, "kapcode": 0.30, "megamath": 0.15},
+    "general_floor": 0.25, "total_tokens": 50000000000.0, "tokenizer": "",
+    "tokenizer_vocab": 32000, "tokenizer_sample_chars": 100000000,
+    "cache_dir": "/kaggle/working/data", "cache_budget_gb": 6.0
+  }
+}

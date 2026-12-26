@@ -1,0 +1,24 @@
+{
+  "_comment": "T4 GPU validation config: 130M architecture, fp32 matmul (T4/Turing has no native bf16), small batch so 2x16GB is comfortable. Exercises the REAL path: data.py pack -> train.py SPMD -> guard/resume -> generate -> probe_gen. Mirrors cell_130m_muon_wsd.json with seq 512 / GBS 8 / 150 steps. Mix = v10.3 (user corpus): fineweb-edu sustained streaming from Kaggle throttles to ~400 tok/s unauthenticated (two pack timeouts: 12M tok @5400s, 3M tok @7200s) while v10.3 streams unthrottled (corpus-merge v1: 310K rows/540s). This config validates pipeline MECHANICS on real GPUs, not fineweb throughput — the real CPT runs on TPU v5e-8 with the merged corpus + HF_TOKEN.",
+  "model": {
+    "vocab_size": 32000, "hidden_size": 768, "intermediate_size": 2048,
+    "num_hidden_layers": 18, "num_attention_heads": 12, "num_key_value_heads": 4,
+    "head_dim": 64, "max_position_embeddings": 1024, "tie_word_embeddings": true,
+    "use_qk_norm": true, "z_loss_weight": 0.0001, "dtype": "float32"
+  },
+  "train": {
+    "max_steps": 150, "seq_len": 512, "global_batch_size": 8, "grad_accum": 1,
+    "max_hours": 1.5, "optimizer": "muon", "lr": 0.02, "lr_adam_mult": 0.3,
+    "beta1": 0.9, "beta2": 0.95, "muon_momentum": 0.95, "muon_nesterov": true,
+    "muon_ns_steps": 5, "weight_decay": 0.1, "schedule": "wsd",
+    "warmup_frac": 0.02, "decay_frac": 0.5, "min_lr_frac": 0.1,
+    "log_steps": 5, "ckpt_steps": 50, "eval_steps": 50, "keep_ckpt": 2,
+    "peak_flops": 1576000000000000.0, "matmul_precision": "highest", "seed": 0
+  },
+  "data": {
+    "mix": {"v10.3": 1.0},
+    "general_floor": 0.0, "total_tokens": 1000000, "tokenizer": "",
+    "tokenizer_vocab": 8000, "tokenizer_sample_chars": 2000000,
+    "cache_dir": "/kaggle/working/t4data", "cache_budget_gb": 2.0
+  }
+}

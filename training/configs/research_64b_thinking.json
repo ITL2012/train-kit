@@ -1,0 +1,30 @@
+{
+  "_comment": "THINKING-MODE recipe — 64B engram + 128K context + reasoning-trace blend. Identical model/train to research_64b_engram_128k.json; the only change is data.mix adding a reasoning/trajectory-trace component. MIX (starting point — tune with evals): v10.3 frontier-distillation trajectories = 0.20 trace component (available NOW; note ~69% coding-token skew, so it is a coding-reasoning trace source); base = fineweb-edu 0.45 / kapcode 0.20 / megamath 0.15. General-text share = 0.48 >= floor 0.25 (build_mix_plans check passes). PENDING: mega-corpus-v1 general-reasoning traces — source 'mega-traces' is registered in data.py but 404s until the kernel (isaacleiderisaac/mega-corpus-v1) commits; when it lands, run inspect_source('mega-traces'), confirm schema, then swap/augment v10.3 (target a larger general-reasoning trace share). GROUNDING (fact-check 2026-12-26): (1) training at/above the eval context length boosts long-context use even when the underlying docs are short/packed — ProLong (arXiv:2410.02660) trains 512K and improves 64K eval, and short-only SFT suffices after long CPT; (2) packing short docs into a long window still transfers positional/long-context ability with NO long documents (arXiv:2604.06070, 128K window over packed short docs + cross-doc mask); (3) evidence+distractor composition drives robust long-context generalization (arXiv:2502.15592); (4) best long mixes blend long+short (~60/40, ProLong) — keep the general-text floor. Same pending builds as research_64b_engram_128k.json gate runnability: engram-offload training-loop wiring + full-scale slice validation. Thinking traces are a DATA recipe; no model.py change is required (the engram/attention already consume the packed stream).",
+  "model": {
+    "vocab_size": 32000, "hidden_size": 768, "intermediate_size": 2048,
+    "num_hidden_layers": 18, "num_attention_heads": 12, "num_key_value_heads": 4,
+    "head_dim": 64, "max_position_embeddings": 131072, "tie_word_embeddings": true,
+    "use_qk_norm": true, "z_loss_weight": 0.0001, "dtype": "float32",
+    "rope_theta": 1000000.0,
+    "swa_window": 4096, "swa_period": 1,
+    "ngram_order": 3, "ngram_table_rows": 536870912, "ngram_dim": 128,
+    "ngram_layers": [2, 6], "ngram_shared_table": true, "ngram_gate_init": -3.0,
+    "ngram_lr_mult": 0.1, "ngram_table_backend": "ssd", "ngram_offload_budget_gb": 300.0,
+    "grad_checkpoint": true
+  },
+  "train": {
+    "max_steps": 4000, "seq_len": 131072, "global_batch_size": 8, "grad_accum": 32,
+    "max_hours": 8.0, "optimizer": "normuon", "lr": 0.02, "lr_adam_mult": 0.3,
+    "beta1": 0.9, "beta2": 0.95, "muon_momentum": 0.95, "muon_nesterov": true,
+    "muon_ns_steps": 5, "weight_decay": 0.1, "schedule": "wsd",
+    "warmup_frac": 0.02, "decay_frac": 0.5, "min_lr_frac": 0.1,
+    "log_steps": 10, "ckpt_steps": 500, "eval_steps": 500, "keep_ckpt": 1,
+    "peak_flops": 1576000000000000.0, "matmul_precision": "bfloat16", "seed": 0
+  },
+  "data": {
+    "mix": {"fineweb-edu": 0.45, "kapcode": 0.20, "megamath": 0.15, "v10.3": 0.20},
+    "general_floor": 0.25, "total_tokens": 50000000000.0, "tokenizer": "",
+    "tokenizer_vocab": 32000, "tokenizer_sample_chars": 100000000,
+    "cache_dir": "/kaggle/working/data", "cache_budget_gb": 6.0
+  }
+}

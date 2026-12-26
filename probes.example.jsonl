@@ -1,0 +1,6 @@
+{"id": "ex001", "prompt": "What is the capital of France? Answer with the city name only.", "expected": ["paris"], "source_doc": "example", "type": "factual"}
+{"id": "ex002", "prompt": "What year did World War II end? Answer with the year only.", "expected": ["1945"], "source_doc": "example", "type": "factual"}
+{"id": "ex003", "prompt": "Name the largest planet in the solar system. One word.", "expected": ["jupiter"], "source_doc": "example", "type": "factual"}
+{"id": "ex004", "prompt": "What two numbers multiply to get twelve? Answer with both numbers.", "expected": ["3 and 4", "4 and 3", "3, 4", "4, 3", "6 and 2", "2 and 6"], "source_doc": "example", "type": "reasoning"}
+{"id": "ex005", "prompt": "Translate to French: 'The weather is nice today.'", "expected": ["il fait beau", "il fait beau aujourd'hui", "le temps est beau"], "source_doc": "example", "type": "reasoning"}
+{"id": "ex006", "prompt": "What is 17 multiplied by 23? Answer with the number only.", "expected": ["391"], "source_doc": "example", "type": "reasoning"}
