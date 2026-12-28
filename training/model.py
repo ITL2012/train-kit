@@ -401,7 +401,18 @@ def init_params(cfg: ModelConfig, seq_len: int, seed: int = 0, dtype_override: O
     engram_e = None
     if getattr(cfg, "ngram_table_backend", "dense") != "dense" and cfg.ngram_order > 0:
         engram_e = jnp.zeros((1, seq_len, cfg.ngram_dim), dtype=jnp.float32)
-    var = model.init(random.PRNGKey(seed), ids, engram_e=engram_e)
+    # jax.remat (grad_checkpoint) during init breaks Flax param collection: the
+    # remat-wrapped DecoderLayer params come back as DynamicJaxprTracers (not
+    # concrete arrays), which then fail jax.device_put ("... is not a valid JAX
+    # type"). Disable remat for the INIT call ONLY — params are bit-identical
+    # (remat is a training-time memory optimization; it never changes init
+    # values). The caller's cfg keeps grad_checkpoint=True for training.
+    _saved_gc = getattr(cfg, "grad_checkpoint", False)
+    cfg.grad_checkpoint = False
+    try:
+        var = model.init(random.PRNGKey(seed), ids, engram_e=engram_e)
+    finally:
+        cfg.grad_checkpoint = _saved_gc
     return var["params"]
 
 
