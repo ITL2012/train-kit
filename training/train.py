@@ -71,7 +71,14 @@ def main():
                     help="session guard; default = TrainConfig.max_hours")
     ap.add_argument("--sft-dir", default="",
                     help="packed SFT shards (prepare_sft.py); trains SFT mode instead of CPT")
+    ap.add_argument("--faulthandler-after", type=float, default=None,
+                    help="dump all thread stacks + exit after N seconds (hang diagnosis)")
     args = ap.parse_args()
+    if args.faulthandler_after:
+        import faulthandler
+        faulthandler.dump_traceback_later(args.faulthandler_after, exit=True)
+        print(f"[info] faulthandler stack-dump armed at {args.faulthandler_after:.0f}s",
+              flush=True)
 
     kit = C.KitConfig.load(args.config)
     mc, tc, dc = kit.model, kit.train, kit.data
