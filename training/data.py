@@ -31,7 +31,7 @@ SOURCES: Dict[str, dict] = {
         repo="HuggingFaceFW/fineweb", config="sample-100BT", split="train",
         kind="text", text_col="text", class_name="general", general_frac=1.0),
     "ultra-fineweb": dict(
-        repo="openbmb/Ultra-FineWeb", config=None, split="train",
+        repo="openbmb/Ultra-FineWeb", config=None, split="en",
         kind="text", text_col="text", class_name="general", general_frac=1.0,
         note="verification-filtered; MiniCPM4/5 core pretraining corpus"),
     "wikipedia": dict(
